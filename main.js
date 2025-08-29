@@ -7,7 +7,6 @@ const height = 20; // width and height dimensions of the board
 
 const gol = new GameOfLife(width, height);
 
-
 /**
  * create a table and append to the DOM
  */
@@ -34,8 +33,6 @@ for (let h = 0; h < height; h++) {
   table.append(tr);
 }
 document.getElementById("board").append(table);
-
-
 /**
  * Draws every cell from the gol instance into an actual, visible DOM element
  */
@@ -53,32 +50,62 @@ const paint = () => {
   // HINT:
   //   https://developer.mozilla.org/en-US/docs/Web/API/Element/classList
   //   https://developer.mozilla.org/en-US/docs/Web/API/Element/getElementsByTagName
-}
 
+  tds.forEach((td) => {
+    const tdValue = gol.gettds(td.dataset.row, td.dataset.col);
+    if (tdValue === 1) {
+      td.classList.add("alive");
+    } else {
+      td.classList.remove("alive");
+    }
+  });
+};
 
 /**
  * Event Listeners
  */
 
-document.getElementById("board").addEventListener("click", event => {
+document.getElementById("board").addEventListener("click", (event) => {
   // TODO: Toggle clicked cell (event.target) and paint
+  gol.toggletds(event.target.dataset.row, event.target.dataset.col);
+  paint();
 });
 
-document.getElementById("step_btn").addEventListener("click", event => {
+document.getElementById("step_btn").addEventListener("click", (event) => {
   // TODO: Do one gol tick and paint
+  gol.tick();
+  paint();
 });
 
-document.getElementById("play_btn").addEventListener("click", event => {
+let interval = null;
+document.getElementById("play_btn").addEventListener("click", (event) => {
   // TODO: Start playing by calling `tick` and paint
   // repeatedly every fixed time interval.
   // HINT:
   // https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/setInterval
+  if (!interval) {
+    interval = setInterval(() => {
+      gol.tick();
+      paint();
+    }, 100);
+  } else {
+    clearInterval(interval);
+    interval = null;
+  }
 });
 
-document.getElementById("random_btn").addEventListener("click", event => {
+document.getElementById("random_btn").addEventListener("click", (event) => {
   // TODO: Randomize the board and paint
+  gol.forEachTd((row, col) => {
+    gol.settds(Math.round(Math.random()), row, col);
+  });
+  paint();
 });
 
-document.getElementById("clear_btn").addEventListener("click", event => {
+document.getElementById("clear_btn").addEventListener("click", (event) => {
   // TODO: Clear the board and paint
+  gol.forEachTd((row, col) => {
+    gol.settds(0, row, col);
+  });
+  paint();
 });
